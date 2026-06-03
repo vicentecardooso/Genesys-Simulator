@@ -86,7 +86,10 @@ genesys_add_unit_test(genesys_test_support_oneventmanager
 genesys_add_unit_test(genesys_test_support_parsermanager
     test_support_parsermanager.cpp
     genesys_kernel_simulator_support
+    genesys_kernel_simulator_runtime
     genesys_kernel_util
+    genesys_plugins_data
+    genesys_plugins_components_minimal
 )
 
 genesys_add_unit_test(genesys_test_support_tracemanager

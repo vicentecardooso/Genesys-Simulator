@@ -86,3 +86,23 @@ void ParserChangesInformation::setFunctionProdutions(const std::string &newFunct
 	_functionProdutions = newFunctionProdutions;
 }
 
+std::string ParserChangesInformation::getlexical() const
+{
+	return _lexical;
+}
+
+void ParserChangesInformation::setLexical(const std::string &newLexical)
+{
+	_lexical = newLexical;
+}
+
+std::string ParserChangesInformation::getlexicalLiterals() const
+{
+	return _lexicalLiterals;
+}
+
+void ParserChangesInformation::setLexicalLiterals(const std::string &newLexicalLiterals)
+{
+	_lexicalLiterals = newLexicalLiterals;
+}
+

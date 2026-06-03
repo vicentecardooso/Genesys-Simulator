@@ -15,6 +15,7 @@
 #include "../../../kernel/simulator/essentialPlugins/Counter.h"
 #include "../../../kernel/simulator/model/Model.h"
 #include "plugins/data/DiscreteProcessing/Schedule.h"
+#include "plugins/data/Logic/Set.h"
 
 #ifdef PLUGINCONNECT_DYNAMIC
 
@@ -623,4 +624,84 @@ void Resource::_createAttachedAttributes() {
             _optionalEditableDataDefinitionInsert(failurePrefix + failure->getName(), failure);
         }
     }
+}
+
+ParserChangesInformation* Resource::_getParserChangesInformation() {
+	ParserChangesInformation* changes = new ParserChangesInformation();
+
+	changes->setIncludes(
+		"\t/**begin_Includes:Resource**/\n"
+		"\t#include \"plugins/data/DiscreteProcessing/Resource.h\"\n"
+		"\t/**end_Includes:Resource**/\n"
+	);
+
+	changes->setTokens(
+		"\t/**begin_Tokens:Resource**/\n"
+		"\t%token <obj_t> RESOURCE\n"
+		"\t%token <obj_t> fNR\n"
+		"\t%token <obj_t> fMR\n"
+		"\t%token <obj_t> fIRF\n"
+		"\t%token <obj_t> fRESSEIZES\n"
+		"\t%token <obj_t> fSTATE\n"
+		"\t%token <obj_t> fSETSUM\n"
+		"\t%token <obj_t> fRESUTIL\n"
+		"\t/**end_Tokens:Resource**/\n"
+	);
+
+	changes->setExpressions(
+		"\t/**begin_Expression:Resource**/\n"
+		"\t| RESOURCE\t{$$.valor = $1.valor;}\n"
+		"\t/**end_Expression:Resource**/\n"
+	);
+
+	changes->setFunctionProdutions(
+		"\t/**begin_FunctionProdution:Resource**/\n"
+		"\t| fMR \"(\" RESOURCE \")\"\t{ $$.valor = ((Resource*)driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Resource>(), $3.id))->getCapacity();}\n"
+		"\t| fNR \"(\" RESOURCE \")\"\t{ $$.valor = ((Resource*)driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Resource>(), $3.id))->getNumberBusy();}\n"
+		"\t| fRESSEIZES \"(\" RESOURCE \")\"\t{ /* not implemented yet */ }\n"
+		"\t| fSTATE \"(\" RESOURCE \")\"\t{ $$.valor = static_cast<int>(((Resource*)driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Resource>(), $3.id))->getResourceState()); }\n"
+		"\t| fIRF \"(\" RESOURCE \")\"\t{ $$.valor = ((Resource*)driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Resource>(), $3.id))->getResourceState() == Resource::ResourceState::FAILED ? 1 : 0; }\n"
+		"\t| fSETSUM \"(\" SET \")\"\t{ \n"
+		"\t\tunsigned int count=0;\n"
+		"\t\tResource* res;\n"
+		"\t\tList<ModelDataDefinition*>* setList = ((Set*)driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Set>(),$3.id))->getElementSet();\n"
+		"\t\tfor (std::list<ModelDataDefinition*>::iterator it = setList->list()->begin(); it!=setList->list()->end(); it++) {\n"
+		"\t\t\tres = dynamic_cast<Resource*>(*it);\n"
+		"\t\t\tif (res != nullptr) {\n"
+		"\t\t\t\tif (res->getResourceState()==Resource::ResourceState::BUSY) {\n"
+		"\t\t\t\t\tcount++;\n"
+		"\t\t\t\t}\n"
+		"\t\t\t}\n"
+		"\t\t}\n"
+		"\t\t$$.valor = count; }\n"
+		"\t/**end_FunctionProdution:Resource**/\n"
+	);
+
+	changes->setLexical(
+		"%{/**begin_Lexical:Resource**/%}\n"
+		"[nN][rR]                                        {return yy::genesyspp_parser::make_fNR(obj_t(0, std::string(yytext)), loc);}\n"
+		"[mM][rR]                                        {return yy::genesyspp_parser::make_fMR(obj_t(0, std::string(yytext)), loc);}\n"
+		"[iI][rR][fF]                                    {return yy::genesyspp_parser::make_fIRF(obj_t(0, std::string(yytext)), loc);}\n"
+		"[sS][tT][aA][tT][eE]                            {return yy::genesyspp_parser::make_fSTATE(obj_t(0, std::string(yytext)), loc);}\n"
+		"[sS][eE][tT][sS][uU][mM]                        {return yy::genesyspp_parser::make_fSETSUM(obj_t(0, std::string(yytext)), loc);}\n"
+		"[rR][eE][sS][uU][tT][iI][lL]                    {return yy::genesyspp_parser::make_fRESUTIL(obj_t(0, std::string(yytext)), loc);}\n"
+		"[rR][eE][sS][sS][eE][iI][zZ][eE][sS]            {return yy::genesyspp_parser::make_fRESSEIZES(obj_t(0, std::string(yytext)), loc);}\n"
+		"[iI][dD][lL][eE][_][rR][eE][sS]                 {return yy::genesyspp_parser::make_NUMD(obj_t(-1, std::string(yytext)), loc);}\n"
+		"[bB][uU][sS][yY][_][rR][eE][sS]                 {return yy::genesyspp_parser::make_NUMD(obj_t(-2, std::string(yytext)), loc);}\n"
+		"[iI][nN][aA][cC][tT][iI][vV][eE][_][rR][eE][sS] {return yy::genesyspp_parser::make_NUMD(obj_t(-3, std::string(yytext)), loc);}\n"
+		"[fF][aA][iI][lL][eE][dD][_][rR][eE][sS]         {return yy::genesyspp_parser::make_NUMD(obj_t(-4, std::string(yytext)), loc);}\n"
+		"%{/**end_Lexical:Resource**/%}\n"
+	);
+
+	changes->setLexicalLiterals(
+		"/**begin_LexicalLiterals:Resource**/\n"
+		"        datadef = driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Resource>(), std::string(yytext));\n"
+		"        if (datadef != nullptr) {\n"
+		"\t\t\tdriver.addRefered({Util::TypeOf<Resource>(),std::string(yytext)});\n"
+		"\t\t\treturn yy::genesyspp_parser::make_RESOURCE(obj_t(0, Util::TypeOf<Resource>(), datadef->getId()),loc);\n"
+		"        }\n"
+		"/**end_LexicalLiterals:Resource**/\n"
+	);
+
+	return changes;
 }

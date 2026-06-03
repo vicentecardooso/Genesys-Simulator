@@ -17,26 +17,6 @@
 
 	/****begin_Includes_plugins****/
 
-		/**begin_Includes:Variable**/
-		#include "plugins/data/Logic/Variable.h"
-		/**end_Includes:Variable**/
-
-		/**begin_Includes:Queue**/
-		#include "plugins/data/DiscreteProcessing/Queue.h"
-		/**end_Includes:Queue**/
-
-		/**begin_Includes:Formula**/
-		#include "plugins/data/Logic/Formula.h"
-		/**end_Includes:Formula**/
-
-		/**begin_Includes:Resource**/
-		#include "plugins/data/DiscreteProcessing/Resource.h"
-		/**end_Includes:Resource**/
-
-		/**begin_Includes:Set**/
-		#include "plugins/data/Logic/Set.h"
-		/**end_Includes:Set**/
-
 	/****end_Includes_plugins****/
 
 #ifdef YYDEBUG
@@ -169,46 +149,10 @@ std::string appendParserIndex(const std::string& currentKey, double value) {
 
 /****begin_Tokens_plugins****/
 
-	/**begin_Tokens:Resource**/
-	%token <obj_t> RESOURCE
-	%token <obj_t> fNR
-	%token <obj_t> fMR
-	%token <obj_t> fIRF
-	%token <obj_t> fRESSEIZES
-	%token <obj_t> fSTATE
-	%token <obj_t> fSETSUM
-	%token <obj_t> fRESUTIL
-	/**end_Tokens:Resource**/
-
-	/**begin_Tokens:Queue**/
-	%token <obj_t> QUEUE
-	%token <obj_t> fNQ
-	%token <obj_t> fFIRSTINQ
-	%token <obj_t> fLASTINQ
-	%token <obj_t> fSAQUE
-	%token <obj_t> fAQUE
-	%token <obj_t> fENTATRANK
-	/**end_Tokens:Queue**/
-
-	/**begin_Tokens:Set**/
-	%token <obj_t> SET
-	%token <obj_t> fNUMSET
-	/**end_Tokens:Set**/
-
-	/**begin_Tokens:Variable**/
-	%token <obj_t> VARI
-	/**end_Tokens:Variable**/
-
-	/**begin_Tokens:Formula**/
-	%token <obj_t> FORM
-	/**end_Tokens:Formula**/
-
-	/**begin_Tokens:EntityGroup**/
-	%token <obj_t> fNUMGR
-	%token <obj_t> fATRGR
-	/**end_Tokens:EntityGroup**/
-
 /****end_Tokens_plugins****/
+
+%token <obj_t> fNUMGR
+%token <obj_t> fATRGR
 
 %token LPAREN "("
 %token RPAREN ")"
@@ -258,14 +202,6 @@ std::string appendParserIndex(const std::string& currentKey, double value) {
 %type <std::string> indexList
 
 /****begin_TypeObj_plugins****/
-
-	/**begin_TypeObj::Variable**/
-	%type <obj_t> variable
-	/**end_TypeObj::Variable**/
-
-	/**begin_TypeObj::Formula**/
-	%type <obj_t> formula
-	/**end_TypeObj::Formula**/
 
 /****end_TypeObj_plugins****/
 
@@ -347,14 +283,6 @@ primary:
     | simulationControl                  {$$.valor = $1.valor;}
 
 /****begin_Expression_plugins****/
-
-	/**begin_Expression:Variable**/
-	| variable                            {$$.valor = $1.valor;}
-	/**end_Expression:Variable**/
-
-	/**begin_Expression:Formula**/
-	| formula                             {$$.valor = $1.valor;}
-	/**end_Expression:Formula**/
 
 /****end_Expression_plugins****/
     ;
@@ -701,46 +629,7 @@ simulationControl:
 
 /****begin_ExpressionProdution_plugins****/
 
-	/**begin_ExpressionProdution:Variable**/
-	variable    : VARI  {$$.valor = ((Variable*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Variable>(), $1.id)))->getValue();} 
-				| VARI LBRACKET indexList RBRACKET	    {
-					$$.valor = ((Variable*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Variable>(), $1.id)))->getValue($3); }
-				;
-	/**end_ExpressionProdution:Variable**/
-
-	/**begin_ExpressionProdution:Formula**/
-	// \todo: THERE IS A SERIOUS PROBLEM WITH FORMULA: TO EVALUATE THE FORMULA EXPRESSION, PARSER IS REINVOKED, AND THEN IT CRASHES (NO REENTRACE?)
-	formula     : FORM	    { 
-					std::string index = "";
-					Formula* formula = dynamic_cast<Formula*>(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Formula>(), $1.id));
-					std::string expression = formula->getExpression(index);
-					//std::cout << "Formula["<< index <<"]="<< expression << std::endl;
-					double value = 0.0; //@TODO: Can't parse the epression!  //formula->getValue(index);
-					$$.valor = value;}
-				| FORM LBRACKET expression RBRACKET {
-					std::string index = std::to_string(static_cast<unsigned int>($3.valor));
-					Formula* formula = dynamic_cast<Formula*>(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Formula>(), $1.id));
-					std::string expression = formula->getExpression(index);
-					//std::cout << "Formula["<< index <<"]="<< expression << std::endl;
-					double value = 0.0; //@TODO: Can't parse the epression!  //formula->getValue(index);
-					$$.valor = value;}
-				| FORM LBRACKET expression "," expression RBRACKET {
-					std::string index = std::to_string(static_cast<unsigned int>($3.valor)) +","+std::to_string(static_cast<unsigned int>($5.valor));
-					Formula* formula = dynamic_cast<Formula*>(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Formula>(), $1.id));
-					std::string expression = formula->getExpression(index);
-					//std::cout << "Formula["<< index <<"]="<< expression << std::endl;
-					double value = 0.0; //@TODO: Can't parse the epression!  //formula->getValue(index);
-					$$.valor = value;}
-				| FORM LBRACKET expression "," expression "," expression RBRACKET {
-					std::string index = std::to_string(static_cast<unsigned int>($3.valor)) +","+std::to_string(static_cast<unsigned int>($5.valor))+","+std::to_string(static_cast<unsigned int>($7.valor));
-					Formula* formula = dynamic_cast<Formula*>(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Formula>(), $1.id));
-					std::string expression = formula->getExpression(index);
-					//std::cout << "Formula["<< index <<"]="<< expression << std::endl;
-					double value = 0.0; //@TODO: Can't parse the epression!  //formula->getValue(index);
-					$$.valor = value;}
-				;
-	/**end_ExpressionProdution:Formula**/
-	/****end_ExpressionProdution_plugins****/
+/****end_ExpressionProdution_plugins****/
 
 	//Check if want to set the attribute or variable with expression or just return the expression value, for now just returns expression value
 	assigment  : ATRIB ASSIGN expression    { 
@@ -751,15 +640,6 @@ simulationControl:
 					driver.getModel()->getSimulation()->getCurrentEvent()->getEntity()->setAttributeValue($1.id, $6.valor, $3);
 					$$.valor = $6.valor; }
 	/****begin_Assignment_plugins****/
-	/**begin_Assignment:Variable**/
-				| VARI ASSIGN expression        {
-					((Variable*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Variable>(), $1.id)))->setValue($3.valor);
-					$$.valor = $3.valor; 
-					}
-				| VARI LBRACKET indexList RBRACKET ASSIGN expression    {
-					((Variable*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Variable>(), $1.id)))->setValue($6.valor, $3);
-					$$.valor = $6.valor; }
-	/**end_Assignment:Variable**/
 
 /****end_Assignment_plugins****/
             ;
@@ -767,55 +647,8 @@ simulationControl:
 
 pluginFunction  : 
       CTEZERO                                        { $$.valor = 0; }
-/**begin_FunctionProdution_plugins**/
-/**begin_FunctionProdution:Queue**/
-    | fNQ       "(" QUEUE ")"	    {   //std::cout << "Queue ID: " << $3.id << ", Size: " << ((Queue*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Queue>(), $3.id)))->size() << std::endl; 
-                                        $$.valor = ((Queue*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Queue>(), $3.id)))->size();}
-    | fLASTINQ  "(" QUEUE ")"       {/*For now does nothing because need acces to list of QUEUE, or at least the last element*/ }
-    | fFIRSTINQ "(" QUEUE ")"       { 
-                if (((Queue*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Queue>(), $3.id)))->size() > 0){
-                    //id da 1a entidade da fila, talvez pegar nome
-                    $$.valor = ((Queue*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Queue>(), $3.id)))->first()->getEntity()->getId();
-                }else{
-                    $$.valor = 0;
-                } }
-    | fSAQUE "(" QUEUE "," ATRIB ")"   {   
-                //Util::identification queueID = $3.id;
-                Util::identification attrID = $5.id;
-                double sum = ((Queue*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Queue>(), $3.id)))->sumAttributesFromWaiting(attrID);
-                $$.valor = sum; }
-    | fAQUE "(" QUEUE "," NUMD "," ATRIB ")" {
-                //Util::identification queueID = $3.id;
-                Util::identification attrID = $7.id;
-                double value = ((Queue*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Queue>(), $3.id)))->getAttributeFromWaitingRank($5.valor-1, attrID); // rank starts on 0 in genesys
-                $$.valor = value; }
-/**end_FunctionProdution:Queue**/
+/****begin_FunctionProdution_plugins****/
 
-/**begin_FunctionProdution:Resource**/
-    | fMR        "(" RESOURCE ")"	{ $$.valor = ((Resource*)driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Resource>(), $3.id))->getCapacity();}
-    | fNR        "(" RESOURCE ")"        { $$.valor = ((Resource*)driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Resource>(), $3.id))->getNumberBusy();}
-    | fRESSEIZES "(" RESOURCE ")"        { /*\TODO: For now does nothing because needs get Seizes, check with teacher*/}
-    | fSTATE     "(" RESOURCE ")"        {  $$.valor = static_cast<int>(((Resource*)driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Resource>(), $3.id))->getResourceState()); }
-    | fIRF       "(" RESOURCE ")"        { $$.valor = ((Resource*)driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Resource>(), $3.id))->getResourceState() == Resource::ResourceState::FAILED ? 1 : 0; }
-    | fSETSUM    "(" SET ")"  {
-                unsigned int count=0;
-                Resource* res;
-                List<ModelDataDefinition*>* setList = ((Set*)driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Set>(),$3.id))->getElementSet(); 
-                for (std::list<ModelDataDefinition*>::iterator it = setList->list()->begin(); it!=setList->list()->end(); it++) {
-                    res = dynamic_cast<Resource*>(*it);
-                    if (res != nullptr) {
-                        if (res->getResourceState()==Resource::ResourceState::BUSY) {
-                            count++;
-                        }
-                    }
-                }
-                $$.valor = count; }
-/**end_FunctionProdution:Resource**/
-
-/**begin_FunctionProdution:Set**/
-    | fNUMSET    "(" SET ")"	{ $$.valor = ((Set*)driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Set>(),$3.id))->getElementSet()->size(); }
-
-/**end_FunctionProdution:Set**/
 /****end_FunctionProdution_plugins****/
     ;
 

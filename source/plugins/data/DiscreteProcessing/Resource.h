@@ -143,6 +143,7 @@ protected: // protected could override
 	virtual bool _check(std::string& errorMessage) override;
 	// virtual void _createInternalAndAttachedData() override;
 	virtual void _initBetweenReplications() override;
+	virtual ParserChangesInformation* _getParserChangesInformation() override;
 
 
 protected:

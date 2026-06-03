@@ -146,3 +146,78 @@ bool Formula::_check(std::string& errorMessage) {
 void Formula::_createAttachedAttributes() { ///@ToDo: NOT AN ATTRIBUTE
 	this->_optionalEditableDataDefinitionInsert("Itself", this); // @TODO: Self reference to avoid it to be excluded during orphan checking, since no comonent knows its expression may have a formula
 }
+
+ParserChangesInformation* Formula::_getParserChangesInformation() {
+	ParserChangesInformation* changes = new ParserChangesInformation();
+
+	changes->setIncludes(
+		"\t/**begin_Includes:Formula**/\n"
+		"\t#include \"plugins/data/Logic/Formula.h\"\n"
+		"\t/**end_Includes:Formula**/\n"
+	);
+
+	changes->setTokens(
+		"\t/**begin_Tokens:Formula**/\n"
+		"\t%token <obj_t> FORM\n"
+		"\t/**end_Tokens:Formula**/\n"
+	);
+
+	changes->setTypeObjs(
+		"\t/**begin_TypeObj::Formula**/\n"
+		"\t%type <obj_t> formula\n"
+		"\t/**end_TypeObj::Formula**/\n"
+	);
+
+	changes->setExpressions(
+		"\t/**begin_Expression:Formula**/\n"
+		"\t| formula\t{$$.valor = $1.valor;}\n"
+		"\t/**end_Expression:Formula**/\n"
+	);
+
+	changes->setExpressionProductions(
+		"\t/**begin_ExpressionProdution:Formula**/\n"
+		"\tformula : FORM\t{\n"
+		"\t\t\tstd::string index = \"\";\n"
+		"\t\t\tFormula* formula = dynamic_cast<Formula*>(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Formula>(), $1.id));\n"
+		"\t\t\tstd::string expression = formula->getExpression(index);\n"
+		"\t\t\tdouble value = 0.0;\n"
+		"\t\t\t$$.valor = value;\n"
+		"\t\t\t}\n"
+		"\t\t| FORM LBRACKET expression RBRACKET\t{\n"
+		"\t\t\tstd::string index = std::to_string(static_cast<unsigned int>($3.valor));\n"
+		"\t\t\tFormula* formula = dynamic_cast<Formula*>(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Formula>(), $1.id));\n"
+		"\t\t\tstd::string expression = formula->getExpression(index);\n"
+		"\t\t\tdouble value = 0.0;\n"
+		"\t\t\t$$.valor = value;\n"
+		"\t\t\t}\n"
+		"\t\t| FORM LBRACKET expression \",\" expression RBRACKET\t{\n"
+		"\t\t\tstd::string index = std::to_string(static_cast<unsigned int>($3.valor)) +\",\"+std::to_string(static_cast<unsigned int>($5.valor));\n"
+		"\t\t\tFormula* formula = dynamic_cast<Formula*>(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Formula>(), $1.id));\n"
+		"\t\t\tstd::string expression = formula->getExpression(index);\n"
+		"\t\t\tdouble value = 0.0;\n"
+		"\t\t\t$$.valor = value;\n"
+		"\t\t\t}\n"
+		"\t\t| FORM LBRACKET expression \",\" expression \",\" expression RBRACKET\t{\n"
+		"\t\t\tstd::string index = std::to_string(static_cast<unsigned int>($3.valor)) +\",\"+std::to_string(static_cast<unsigned int>($5.valor))+\",\"+std::to_string(static_cast<unsigned int>($7.valor));\n"
+		"\t\t\tFormula* formula = dynamic_cast<Formula*>(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Formula>(), $1.id));\n"
+		"\t\t\tstd::string expression = formula->getExpression(index);\n"
+		"\t\t\tdouble value = 0.0;\n"
+		"\t\t\t$$.valor = value;\n"
+		"\t\t\t}\n"
+		"\t\t;\n"
+		"\t/**end_ExpressionProdution:Formula**/\n"
+	);
+
+	changes->setLexicalLiterals(
+		"/**begin_LexicalLiterals:Formula**/\n"
+		"        datadef = driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Formula>(), std::string(yytext));\n"
+		"        if (datadef != nullptr) {\n"
+		"            Formula* form = static_cast<Formula*>(datadef);\n"
+		"\t\t\tdriver.addRefered({Util::TypeOf<Formula>(),std::string(yytext)});\n"
+		"\t\t\treturn yy::genesyspp_parser::make_FORM(obj_t(0, Util::TypeOf<Formula>(), form->getId()),loc);\n"
+		"        }\n"
+		"/**end_LexicalLiterals:Formula**/\n"
+	);
+
+	return changes;
+}

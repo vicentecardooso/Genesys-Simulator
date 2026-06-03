@@ -43,6 +43,12 @@ void ParserDefaultImpl2::_setSamplerInternal(Sampler_if* sampler, bool ownsSampl
 	_ownsSampler = ownsSampler;
 }
 
+Sampler_if* ParserDefaultImpl2::releaseSampler() {
+	Sampler_if* sampler = _wrapper.getSampler();
+	_ownsSampler = false;
+	return sampler;
+}
+
 double ParserDefaultImpl2::parse(const std::string expression) { // may throw exception
 	_wrapper.setThrowsException(true);
 	try {

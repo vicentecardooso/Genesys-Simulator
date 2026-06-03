@@ -16,21 +16,6 @@
 # include "kernel/simulator/model/ModelDataDefinition.h"
 # include "kernel/simulator/essentialPlugins/StatisticsCollector.h"
 /**begin_Includes_plugins**/
-/**begin_Includes:Variable**/
-#include "plugins/data/Logic/Variable.h"
-/**end_Includes:Variable**/
-/**begin_Includes:Queue**/
-#include "plugins/data/DiscreteProcessing/Queue.h"
-/**end_Includes:Queue**/
-/**begin_Includes:Formula**/
-#include "plugins/data/Logic/Formula.h"
-/**end_Includes:Formula**/
-/**begin_Includes:Resource**/
-#include "plugins/data/DiscreteProcessing/Resource.h"
-/**end_Includes:Resource**/
-/**begin_Includes:Set**/
-#include "plugins/data/Logic/Set.h"
-/**end_Includes:Set**/
 /**end_Includes_plugins**/
 
 
@@ -184,38 +169,6 @@ L      [A-Za-z0-9_.]+
 
 %{/****begin_Lexical_plugins****/%}
 
-%{/**begin_Lexical:Resource**/%}
-[nN][rR]                                        {return yy::genesyspp_parser::make_fNR(obj_t(0, std::string(yytext)), loc);}
-[mM][rR]                                        {return yy::genesyspp_parser::make_fMR(obj_t(0, std::string(yytext)), loc);}
-[iI][rR][fF]                                    {return yy::genesyspp_parser::make_fIRF(obj_t(0, std::string(yytext)), loc);}
-[sS][tT][aA][tT][eE]                            {return yy::genesyspp_parser::make_fSTATE(obj_t(0, std::string(yytext)), loc);}
-[sS][eE][tT][sS][uU][mM]                        {return yy::genesyspp_parser::make_fSETSUM(obj_t(0, std::string(yytext)), loc);}
-[rR][eE][sS][uU][tT][iI][lL]                    {return yy::genesyspp_parser::make_fRESUTIL(obj_t(0, std::string(yytext)), loc);}
-[rR][eE][sS][sS][eE][iI][zZ][eE][sS]            {return yy::genesyspp_parser::make_fRESSEIZES(obj_t(0, std::string(yytext)), loc);}
-[iI][dD][lL][eE][_][rR][eE][sS]                 {return yy::genesyspp_parser::make_NUMD(obj_t(-1, std::string(yytext)), loc);}
-[bB][uU][sS][yY][_][rR][eE][sS]                 {return yy::genesyspp_parser::make_NUMD(obj_t(-2, std::string(yytext)), loc);}
-[iI][nN][aA][cC][tT][iI][vV][eE][_][rR][eE][sS] {return yy::genesyspp_parser::make_NUMD(obj_t(-3, std::string(yytext)), loc);}
-[fF][aA][iI][lL][eE][dD][_][rR][eE][sS]         {return yy::genesyspp_parser::make_NUMD(obj_t(-4, std::string(yytext)), loc);}
-%{/**end_Lexical:Resource**/%}
-
-%{/**begin_Lexical:Queue**/%}
-[nN][qQ]                             {return yy::genesyspp_parser::make_fNQ(obj_t(0, std::string(yytext)), loc);}
-[lL][aA][sS][tT][iI][nN][qQ]         {return yy::genesyspp_parser::make_fLASTINQ(obj_t(0, std::string(yytext)), loc);}
-[fF][iI][rR][sS][tT][iI][nN][qQ]     {return yy::genesyspp_parser::make_fFIRSTINQ(obj_t(0, std::string(yytext)), loc);}
-[sS][aA][qQ][uU][eE]                 {return yy::genesyspp_parser::make_fSAQUE(obj_t(0, std::string(yytext)), loc);}
-[aA][qQ][uU][eE]                     {return yy::genesyspp_parser::make_fAQUE(obj_t(0, std::string(yytext)), loc);}
-[eE][nN][tT][aA][tT][rR][aA][nN][kK] {return yy::genesyspp_parser::make_fENTATRANK(obj_t(0, std::string(yytext)), loc);}
-%{/**end_Lexical:Queue**/%}
-
-%{/**begin_Lexical:Set**/%}
-[nN][uU][mM][sS][eE][tT]             {return yy::genesyspp_parser::make_fNUMSET(obj_t(0, std::string(yytext)), loc);}
-%{/**end_Lexical:Set**/%}
-
-%{/**begin_Lexical:EntityGroup**/%}
-[nN][uU][mM][gG][rR]                 {return yy::genesyspp_parser::make_fNUMGR(obj_t(0, std::string(yytext)), loc);}
-[aA][tT][rR][gG][rR]                 {return yy::genesyspp_parser::make_fATRGR(obj_t(0, std::string(yytext)), loc);}
-%{/**end_Lexical:EntityGroup**/%}
-
 %{/****end_Lexical_plugins****/%}
 
 
@@ -264,65 +217,6 @@ L      [A-Za-z0-9_.]+
 		}
 
 /****begin_LexicalLiterals_plugins****/
-
-/**begin_LexicalLiterals:Variable**/
-        // check VARIABLE
-        datadef = driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Variable>(), std::string(yytext));
-        if (datadef != nullptr) { // it is a variable
-            Variable* var = static_cast<Variable*>(datadef);
-            //double variableID = var->getId();// ->getValue(); // var->getId()
-			//std::cout << "Found VARIABLE " << var->getName() <<" ID " << var->getId() << std::endl;
-			driver.addRefered({Util::TypeOf<Variable>(),std::string(yytext)});
-			return yy::genesyspp_parser::make_VARI(obj_t(0, Util::TypeOf<Variable>(), var->getId()),loc);
-        }
-/**end_LexicalLiterals:Variable**/
-
-/**begin_LexicalLiterals:Formula**/
-        // check FORMULA
-        datadef = driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Formula>(), std::string(yytext));
-        if (datadef != nullptr) { // it is a FORMULA
-            Formula* form = static_cast<Formula*>(datadef);
-            // return only formula ID. NEVER should call getValue in LL
-			//std::cout << "Found FORMULA " << form->getName() <<" ID " << form->getId() << std::endl;
-			driver.addRefered({Util::TypeOf<Formula>(),std::string(yytext)});
-			return yy::genesyspp_parser::make_FORM(obj_t(0, Util::TypeOf<Formula>(), form->getId()),loc);
-        }
-/**end_LexicalLiterals:Formula**/
-
-/**begin_LexicalLiterals:Queue**/
-        // check QUEUE
-		//List<ModelDataDefinition*>* queues =  driver.getModel()->getDataManager()->getDataDefinitionList(Util::TypeOf<Queue>());
-		//std::cout << "Há " << queues->size() << " filas" << std::endl;
-		//for (ModelDataDefinition* dd: *queues->list()) {
-		//	std::cout << " queue: " << dd->getName() << std::endl;
-		//}
-        datadef = driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Queue>(), std::string(yytext));
-        if (datadef != nullptr) { 
-			//std::cout << "Found QUEUE " << datadef->getName() <<" ID " << datadef->getId() << std::endl;
-			driver.addRefered({Util::TypeOf<Queue>(),std::string(yytext)});
-			return yy::genesyspp_parser::make_QUEUE(obj_t(0, Util::TypeOf<Queue>(), datadef->getId()),loc);
-        }
-/**end_LexicalLiterals:Queue**/
-
-/**begin_LexicalLiterals:Resource**/
-        // check RESOURCE
-        datadef = driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Resource>(), std::string(yytext));
-        if (datadef != nullptr) { 
-			//std::cout << "Found RESOURCE " << datadef->getName() <<" ID " << datadef->getId() << std::endl;
-			driver.addRefered({Util::TypeOf<Resource>(),std::string(yytext)});
-			return yy::genesyspp_parser::make_RESOURCE(obj_t(0, Util::TypeOf<Resource>(), datadef->getId()),loc);
-        }
-/**end_LexicalLiterals:Resource**/
-
-/**begin_LexicalLiterals:Set**/
-        //check SET
-        datadef = driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Set>(), std::string(yytext));
-        if (datadef != nullptr) { 
-			//std::cout << "Found SET " << datadef->getName() <<" ID " << datadef->getId() << std::endl;
-			driver.addRefered({Util::TypeOf<Set>(),std::string(yytext)});
-			return yy::genesyspp_parser::make_SET(obj_t(0, Util::TypeOf<Set>(), datadef->getId()),loc);
-        }
-/**end_LexicalLiterals:Set**/
 
 /****end_LexicalLiterals_plugins****/
 

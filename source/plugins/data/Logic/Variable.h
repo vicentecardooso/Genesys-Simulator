@@ -121,6 +121,7 @@ protected:
     virtual void _saveInstance(PersistenceRecord *fields, bool saveDefaultValues) override;
     virtual bool _check(std::string& errorMessage) override;
     virtual void _initBetweenReplications() override;
+    virtual ParserChangesInformation* _getParserChangesInformation() override;
 
 
 protected:

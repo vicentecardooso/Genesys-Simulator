@@ -127,6 +127,7 @@ Model::Model(Simulator* simulator, unsigned int level) {
     _parser = new TraitsKernel<Parser_if>::Implementation(this, new TraitsKernel<Sampler_if>::Implementation());
     _modelChecker = new TraitsKernel<ModelChecker_if>::Implementation(this);
     _modelPersistence = new TraitsKernel<Persistence_if>::Implementation(this);
+    _parserManager = new ParserManager(this);
     // 1:n associations
     _futureEvents = new List<Event*>(); // The future events list must be chronologicaly sorted
     //_events->setSortFunc(&EventCompare); // It works too
@@ -192,6 +193,8 @@ Model::~Model() {
     _modelChecker = nullptr;
     delete _parser;
     _parser = nullptr;
+    delete _parserManager;
+    _parserManager = nullptr;
 
     // Destroys infrastructure containers owned by Model after contained objects were released.
     delete _futureEvents;
@@ -857,4 +860,19 @@ ModelSimulation* Model::getSimulation() const {
 
 Util::identification Model::getId() const {
     return _id;
+}
+
+ParserManager* Model::getParserManager() const {
+    return _parserManager;
+}
+
+void Model::setParser(Parser_if* parser) {
+    if (_parser != nullptr && _parser != parser) {
+        delete _parser;
+    }
+    _parser = parser;
+}
+
+Parser_if* Model::getParser() const {
+    return _parser;
 }

@@ -131,3 +131,65 @@ SparseValueStore* Variable::getValueStore() {
 // void Variable::_createEditableDataDefinitions() { }
 
 // void Variable::_createAttachedAttributes() { }
+
+ParserChangesInformation* Variable::_getParserChangesInformation() {
+	ParserChangesInformation* changes = new ParserChangesInformation();
+
+	changes->setIncludes(
+		"\t/**begin_Includes:Variable**/\n"
+		"\t#include \"plugins/data/Logic/Variable.h\"\n"
+		"\t/**end_Includes:Variable**/\n"
+	);
+
+	changes->setTokens(
+		"\t/**begin_Tokens:Variable**/\n"
+		"\t%token <obj_t> VARI\n"
+		"\t/**end_Tokens:Variable**/\n"
+	);
+
+	changes->setTypeObjs(
+		"\t/**begin_TypeObj::Variable**/\n"
+		"\t%type <obj_t> variable\n"
+		"\t/**end_TypeObj::Variable**/\n"
+	);
+
+	changes->setExpressions(
+		"\t/**begin_Expression:Variable**/\n"
+		"\t| variable\t{$$.valor = $1.valor;}\n"
+		"\t/**end_Expression:Variable**/\n"
+	);
+
+	changes->setExpressionProductions(
+		"\t/**begin_ExpressionProdution:Variable**/\n"
+		"\tvariable : VARI {$$.valor = ((Variable*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Variable>(), $1.id)))->getValue();}\n"
+		"\t\t| VARI LBRACKET indexList RBRACKET\t{\n"
+		"\t\t\t$$.valor = ((Variable*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Variable>(), $1.id)))->getValue($3); }\n"
+		"\t\t;\n"
+		"\t/**end_ExpressionProdution:Variable**/\n"
+	);
+
+	changes->setAssignments(
+		"\t/**begin_Assignment:Variable**/\n"
+		"\t\t| VARI ASSIGN expression\t{\n"
+		"\t\t\t((Variable*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Variable>(), $1.id)))->setValue($3.valor);\n"
+		"\t\t\t$$.valor = $3.valor;\n"
+		"\t\t\t}\n"
+		"\t\t| VARI LBRACKET indexList RBRACKET ASSIGN expression\t{\n"
+		"\t\t\t((Variable*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Variable>(), $1.id)))->setValue($6.valor, $3);\n"
+		"\t\t\t$$.valor = $6.valor; }\n"
+		"\t/**end_Assignment:Variable**/\n"
+	);
+
+	changes->setLexicalLiterals(
+		"/**begin_LexicalLiterals:Variable**/\n"
+		"        datadef = driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Variable>(), std::string(yytext));\n"
+		"        if (datadef != nullptr) {\n"
+		"            Variable* var = static_cast<Variable*>(datadef);\n"
+		"\t\t\tdriver.addRefered({Util::TypeOf<Variable>(),std::string(yytext)});\n"
+		"\t\t\treturn yy::genesyspp_parser::make_VARI(obj_t(0, Util::TypeOf<Variable>(), var->getId()),loc);\n"
+		"        }\n"
+		"/**end_LexicalLiterals:Variable**/\n"
+	);
+
+	return changes;
+}

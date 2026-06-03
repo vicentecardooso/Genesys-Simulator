@@ -15,6 +15,11 @@
 #define PARSERMANAGER_H
 
 #include "ParserChangesInformation.h"
+#include <list>
+#include <string>
+
+class Model;
+class ModelDataDefinition;
 
 //namespace GenesysKernel {
 
@@ -41,24 +46,35 @@ public:
 		NewParser newParser;
 	};
 public:
-	ParserManager();
+	ParserManager(Model* model);
 	virtual ~ParserManager() = default;
 public:
 	/*!
-	 * \brief generateNewParser
-	 * \param changes
-	 * \return
+	 * \brief Collects parser changes from all loaded plugins and generates a new parser.
+	 * \return Result of the generation process with messages and paths.
 	 */
-	// @ToDo: (importante): Implement parser generation workflow and define the expected filesystem/toolchain contract.
-	ParserManager::GenerateNewParserResult generateNewParser(ParserChangesInformation* changes);
+	ParserManager::GenerateNewParserResult generateNewParser();
 	/*!
-	 * \brief connectNewParser
-	 * \param newParser
-	 * \return
+	 * \brief Loads the generated parser shared library and swaps the active parser.
+	 * \param newParser Paths to the generated artifacts.
+	 * \return true if the new parser was loaded successfully.
 	 */
-	// @ToDo: (importante): Implement parser loading/activation and define ownership/lifetime rules for connected parsers.
 	bool connectNewParser(ParserManager::NewParser newParser);
 private:
+	std::list<ParserChangesInformation*> _collectParserChanges();
+	bool _injectChangesIntoFile(const std::string& sourcePath, const std::string& outputPath,
+	                            const std::list<ParserChangesInformation*>& changes);
+	bool _injectFlexChangesIntoFile(const std::string& sourcePath, const std::string& outputPath,
+	                                const std::list<ParserChangesInformation*>& changes);
+	bool _invokeBison(const std::string& inputFile, const std::string& outputFile, std::string& messages);
+	bool _invokeFlex(const std::string& inputFile, const std::string& outputFile, std::string& messages);
+	bool _compileParserSharedLibrary(const std::string& bisonCpp, const std::string& flexCpp,
+	                                 const std::string& outputSo, std::string& messages);
+	std::string _readFile(const std::string& path);
+	bool _writeFile(const std::string& path, const std::string& content);
+private:
+	Model* _model = nullptr;
+	void* _currentParserHandle = nullptr;
 };
 //namespace\\}
 #endif /* PARSERMANAGER_H */

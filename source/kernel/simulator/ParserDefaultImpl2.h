@@ -53,6 +53,11 @@ public:
 	 */
 	virtual void setSampler(Sampler_if* _sampler) override;
 	virtual Sampler_if* getSampler() const override;
+	/*!
+	 * \brief Releases ownership of the current sampler without deleting it.
+	 * \return The previously owned sampler pointer, or nullptr if none was owned.
+	 */
+	Sampler_if* releaseSampler();
 	virtual genesyspp_driver getParser() const override;
 private:
 	void _setSamplerInternal(Sampler_if* sampler, bool ownsSampler);

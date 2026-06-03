@@ -239,8 +239,73 @@ void Queue::_createInternalStatisticReporters() {
 
 ParserChangesInformation * Queue::_getParserChangesInformation() {
 	ParserChangesInformation* changes = new ParserChangesInformation();
-	//changes->getProductionToAdd()->insert(...);
-	//changes->getTokensToAdd()->insert(...);
+
+	changes->setIncludes(
+		"\t/**begin_Includes:Queue**/\n"
+		"\t#include \"plugins/data/DiscreteProcessing/Queue.h\"\n"
+		"\t/**end_Includes:Queue**/\n"
+	);
+
+	changes->setTokens(
+		"\t/**begin_Tokens:Queue**/\n"
+		"\t%token <obj_t> QUEUE\n"
+		"\t%token <obj_t> fNQ\n"
+		"\t%token <obj_t> fFIRSTINQ\n"
+		"\t%token <obj_t> fLASTINQ\n"
+		"\t%token <obj_t> fSAQUE\n"
+		"\t%token <obj_t> fAQUE\n"
+		"\t%token <obj_t> fENTATRANK\n"
+		"\t/**end_Tokens:Queue**/\n"
+	);
+
+	changes->setExpressions(
+		"\t/**begin_Expression:Queue**/\n"
+		"\t| QUEUE\t{$$.valor = $1.valor;}\n"
+		"\t/**end_Expression:Queue**/\n"
+	);
+
+	changes->setFunctionProdutions(
+		"\t/**begin_FunctionProdution:Queue**/\n"
+		"\t| fNQ \"(\" QUEUE \")\"\t{ $$.valor = ((Queue*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Queue>(), $3.id)))->size();}\n"
+		"\t| fLASTINQ \"(\" QUEUE \")\"\t{ /* not implemented yet */ }\n"
+		"\t| fFIRSTINQ \"(\" QUEUE \")\"\t{ \n"
+		"\t\tif (((Queue*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Queue>(), $3.id)))->size() > 0){\n"
+		"\t\t\t$$.valor = ((Queue*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Queue>(), $3.id)))->first()->getEntity()->getId();\n"
+		"\t\t}else{\n"
+		"\t\t\t$$.valor = 0;\n"
+		"\t\t} }\n"
+		"\t| fSAQUE \"(\" QUEUE \",\" ATRIB \")\"\t{ \n"
+		"\t\tUtil::identification attrID = $5.id;\n"
+		"\t\tdouble sum = ((Queue*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Queue>(), $3.id)))->sumAttributesFromWaiting(attrID);\n"
+		"\t\t$$.valor = sum; }\n"
+		"\t| fAQUE \"(\" QUEUE \",\" NUMD \",\" ATRIB \")\"\t{\n"
+		"\t\tUtil::identification attrID = $7.id;\n"
+		"\t\tdouble value = ((Queue*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Queue>(), $3.id)))->getAttributeFromWaitingRank($5.valor-1, attrID);\n"
+		"\t\t$$.valor = value; }\n"
+		"\t/**end_FunctionProdution:Queue**/\n"
+	);
+
+	changes->setLexical(
+		"%{/**begin_Lexical:Queue**/%}\n"
+		"[nN][qQ]                             {return yy::genesyspp_parser::make_fNQ(obj_t(0, std::string(yytext)), loc);}\n"
+		"[lL][aA][sS][tT][iI][nN][qQ]         {return yy::genesyspp_parser::make_fLASTINQ(obj_t(0, std::string(yytext)), loc);}\n"
+		"[fF][iI][rR][sS][tT][iI][nN][qQ]     {return yy::genesyspp_parser::make_fFIRSTINQ(obj_t(0, std::string(yytext)), loc);}\n"
+		"[sS][aA][qQ][uU][eE]                 {return yy::genesyspp_parser::make_fSAQUE(obj_t(0, std::string(yytext)), loc);}\n"
+		"[aA][qQ][uU][eE]                     {return yy::genesyspp_parser::make_fAQUE(obj_t(0, std::string(yytext)), loc);}\n"
+		"[eE][nN][tT][aA][tT][rR][aA][nN][kK] {return yy::genesyspp_parser::make_fENTATRANK(obj_t(0, std::string(yytext)), loc);}\n"
+		"%{/**end_Lexical:Queue**/%}\n"
+	);
+
+	changes->setLexicalLiterals(
+		"/**begin_LexicalLiterals:Queue**/\n"
+		"        datadef = driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Queue>(), std::string(yytext));\n"
+		"        if (datadef != nullptr) {\n"
+		"\t\t\tdriver.addRefered({Util::TypeOf<Queue>(),std::string(yytext)});\n"
+		"\t\t\treturn yy::genesyspp_parser::make_QUEUE(obj_t(0, Util::TypeOf<Queue>(), datadef->getId()),loc);\n"
+		"        }\n"
+		"/**end_LexicalLiterals:Queue**/\n"
+	);
+
 	return changes;
 }
 

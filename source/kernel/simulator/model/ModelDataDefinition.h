@@ -249,6 +249,8 @@ public: // public virtual methods
 	 * \return Human-readable summary used by traces and debug output.
 	 */
 	virtual std::string show();
+	/*! This method returns all changes in the parser that are needed by plugins of this ModelDatas. When connecting a new plugin, ParserChangesInformation are used to change parser source code, which is after compiled and dynamically linked to simulator kernel to reflect the changes */
+	virtual ParserChangesInformation* _getParserChangesInformation();
 	/*! Returns a list of keys (names) of internal ModelDatas, cuch as Counters, StatisticsCollectors and others. ChildrenElements are ModelDatas used by this ModelDataDefinition thar are needed before model checking */
 
 protected:
@@ -260,8 +262,6 @@ protected: //! must be overriden by derived classes
 
 protected: //! could be overriden by derived classes
 	virtual bool _check(std::string& errorMessage);
-	/*! This method returns all changes in the parser that are needed by plugins of this ModelDatas. When connecting a new plugin, ParserChangesInformation are used to change parser source code, whch is after compiled and dinamically linked to to simulator kernel to reflect the changes */
-	virtual ParserChangesInformation* _getParserChangesInformation();
 	virtual void _initBetweenReplications();
 	/*< A ModelDataDefinition or ModelComponent that includes (internal) ou refers to (attach) other ModelDataDefinition must register them inside this method. */
 	virtual void _addSimulationControl(SimulationControl* control);

@@ -185,11 +185,6 @@ SystemDependency::OS NonHostOS() {
 
 // TraceManager class-focused tests moved to test_support_tracemanager.cpp
 
-TEST(SimulatorSupportTest, ParserManagerCanBeConstructed) {
-    ParserManager pm;
-    SUCCEED();
-}
-
 TEST(SimulatorSupportTest, LicenceManagerCanBeConstructedWithoutSimulatorUse) {
     LicenceManager lm(nullptr);
     EXPECT_FALSE(lm.showLicence().empty());

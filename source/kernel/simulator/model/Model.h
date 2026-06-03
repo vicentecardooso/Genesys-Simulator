@@ -30,6 +30,7 @@
 #include "ModelInfo.h"
 #include "ModelSimulation.h"
 #include "../SimulationControlAndResponse.h"
+#include "../ParserManager.h"
 
 //namespace GenesysKernel {
 class Simulator;
@@ -268,6 +269,21 @@ public: // gets and sets
 	 */
 	TraceManager* getTracer() const;
 	/*!
+	 * \brief Returns the parser manager responsible for dynamic parser updates.
+	 * \return Parser manager instance.
+	 */
+	ParserManager* getParserManager() const;
+	/*!
+	 * \brief Sets the active parser instance.
+	 * \param parser New parser to use. The model takes ownership.
+	 */
+	void setParser(Parser_if* parser);
+	/*!
+	 * \brief Returns the active parser instance.
+	 * \return Current parser instance.
+	 */
+	Parser_if* getParser() const;
+	/*!
 	 * \brief Returns the persistence interface used by this model.
 	 * \return Persistence interface instance.
 	 */
@@ -317,6 +333,7 @@ private: // read only public access (gets)
 private: // no public access (no gets / sets)
 	ModelChecker_if* _modelChecker;
 	Parser_if* _parser;
+	ParserManager* _parserManager;
 };
 //namespace\\}
 #endif /* SIMULATIONMODEL_H */

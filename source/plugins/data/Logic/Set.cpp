@@ -293,8 +293,48 @@ bool Set::_check(std::string& errorMessage) {
 
 ParserChangesInformation* Set::_getParserChangesInformation() {
     ParserChangesInformation* changes = new ParserChangesInformation();
-    //changes->getProductionToAdd()->insert(...);
-    //changes->getTokensToAdd()->insert(...);
+
+    changes->setIncludes(
+        "\t/**begin_Includes:Set**/\n"
+        "\t#include \"plugins/data/Logic/Set.h\"\n"
+        "\t/**end_Includes:Set**/\n"
+    );
+
+    changes->setTokens(
+        "\t/**begin_Tokens:Set**/\n"
+        "\t%token <obj_t> SET\n"
+        "\t%token <obj_t> fNUMSET\n"
+        "\t/**end_Tokens:Set**/\n"
+    );
+
+    changes->setExpressions(
+        "\t/**begin_Expression:Set**/\n"
+        "\t| SET\t{$$.valor = $1.valor;}\n"
+        "\t/**end_Expression:Set**/\n"
+    );
+
+    changes->setFunctionProdutions(
+        "\t/**begin_FunctionProdution:Set**/\n"
+        "\t| fNUMSET \"(\" SET \")\"\t{ $$.valor = ((Set*)driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Set>(),$3.id))->getElementSet()->size(); }\n"
+        "\t/**end_FunctionProdution:Set**/\n"
+    );
+
+    changes->setLexical(
+        "%{/**begin_Lexical:Set**/%}\n"
+        "[nN][uU][mM][sS][eE][tT]             {return yy::genesyspp_parser::make_fNUMSET(obj_t(0, std::string(yytext)), loc);}\n"
+        "%{/**end_Lexical:Set**/%}\n"
+    );
+
+    changes->setLexicalLiterals(
+        "/**begin_LexicalLiterals:Set**/\n"
+        "        datadef = driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Set>(), std::string(yytext));\n"
+        "        if (datadef != nullptr) {\n"
+        "\t\t\tdriver.addRefered({Util::TypeOf<Set>(),std::string(yytext)});\n"
+        "\t\t\treturn yy::genesyspp_parser::make_SET(obj_t(0, Util::TypeOf<Set>(), datadef->getId()),loc);\n"
+        "        }\n"
+        "/**end_LexicalLiterals:Set**/\n"
+    );
+
     return changes;
 }
 
