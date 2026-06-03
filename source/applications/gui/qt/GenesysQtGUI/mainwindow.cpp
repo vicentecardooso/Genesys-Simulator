@@ -19,6 +19,7 @@
 #include "../../../../kernel/simulator/essentialPlugins/StatisticsCollector.h"
 #include "kernel/simulator/PluginManager.h"
 #include "kernel/simulator/Plugin.h"
+#include "kernel/simulator/ParserManager.h"
 #include "../../../../kernel/simulator/model/ModelComponent.h"
 #include "../../../../kernel/simulator/model/ModelComponentManager.h"
 #include "../../../../kernel/simulator/model/ModelDataManager.h"
@@ -579,6 +580,39 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     if (ui->menuTools != nullptr) {
         ui->menuTools->insertAction(ui->actionToolsParserGrammarChecker, actionToolsWebWorker);
         ui->menuTools->insertSeparator(ui->actionToolsParserGrammarChecker);
+    }
+
+    // Temporary test action for dynamic parser regeneration
+    QAction* actionToolsRegenerateParser = new QAction(tr("Regenerate Parser"), this);
+    actionToolsRegenerateParser->setObjectName(QStringLiteral("actionToolsRegenerateParser"));
+    connect(actionToolsRegenerateParser, &QAction::triggered, this, [this]() {
+        if (simulator == nullptr || simulator->getModelManager() == nullptr) {
+            QMessageBox::warning(this, tr("No Model"), tr("Create or open a model first."));
+            return;
+        }
+        Model* model = simulator->getModelManager()->current();
+        if (model == nullptr) {
+            QMessageBox::warning(this, tr("No Model"), tr("No current model available."));
+            return;
+        }
+        auto result = model->getParserManager()->generateNewParser();
+        if (!result.result) {
+            QMessageBox::critical(this, tr("Parser Generation Failed"),
+                tr("Bison: %1\n\nFlex: %2\n\nCompile: %3")
+                    .arg(QString::fromStdString(result.bisonMessages))
+                    .arg(QString::fromStdString(result.lexMessages))
+                    .arg(QString::fromStdString(result.compilationMessages)));
+            return;
+        }
+        bool connected = model->getParserManager()->connectNewParser(result.newParser);
+        if (connected) {
+            QMessageBox::information(this, tr("Parser Updated"), tr("Dynamic parser regenerated and loaded successfully."));
+        } else {
+            QMessageBox::critical(this, tr("Connection Failed"), tr("Parser compiled but could not be connected."));
+        }
+    });
+    if (ui->menuTools != nullptr) {
+        ui->menuTools->addAction(actionToolsRegenerateParser);
     }
 
     // system preferences

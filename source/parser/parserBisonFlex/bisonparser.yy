@@ -13,6 +13,7 @@
 	#include "obj_t.h"
 	#include "kernel/util/Util.h"
 	#include "kernel/simulator/essentialPlugins/Attribute.h"
+	#include "plugins/data/Logic/Variable.h"
 	#include "kernel/simulator/essentialPlugins/Counter.h"
 
 	/****begin_Includes_plugins****/
@@ -139,6 +140,7 @@ std::string appendParserIndex(const std::string& currentKey, double value) {
 %token <obj_t> COUNTER
 %token <obj_t> SIMRESP
 %token <obj_t> SIMCTRL
+%token <obj_t> VARI
 
 // kernel elements' functions
 %token <obj_t> fTAVG
@@ -187,6 +189,7 @@ std::string appendParserIndex(const std::string& currentKey, double value) {
 %type <obj_t> function
 %type <obj_t> number
 %type <obj_t> attribute
+%type <obj_t> variable
 %type <obj_t> simulationResponse
 %type <obj_t> simulationControl
 %type <obj_t> assigment
@@ -279,6 +282,7 @@ primary:
     | function                           {$$.valor = $1.valor;}
     | LPAREN expression RPAREN           {$$.valor = $2.valor;}
     | attribute                          {$$.valor = $1.valor;}
+    | variable                           {$$.valor = $1.valor;}
     | simulationResponse                 {$$.valor = $1.valor;}
     | simulationControl                  {$$.valor = $1.valor;}
 
@@ -613,6 +617,12 @@ attribute:
 		}
 		$$.valor = attributeValue; 
 	}
+	;
+
+variable:
+	VARI  {$$.valor = ((Variable*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Variable>(), $1.id)))->getValue();}
+	| VARI LBRACKET indexList RBRACKET {
+		$$.valor = ((Variable*)(driver.getModel()->getDataManager()->getDataDefinition(Util::TypeOf<Variable>(), $1.id)))->getValue($3); }
 	;
 
 simulationResponse:
